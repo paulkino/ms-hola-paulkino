@@ -1,5 +1,8 @@
 import os
+import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
+
+CHAO_URL = os.environ.get("CHAO_URL", "http://localhost:8001")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -13,7 +16,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/hola":
-            self._send(200, "hola")
+            try:
+                with urllib.request.urlopen(f"{CHAO_URL}/chao", timeout=3) as r:
+                    chao = r.read().decode()
+                self._send(200, f"hola -> {chao}")
+            except Exception as e:
+                self._send(502, f"error llamando a ms-chao: {e}")
         elif self.path == "/live":
             self._send(200, "ok")
         else:
